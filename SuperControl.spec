@@ -9,6 +9,8 @@ mp_datas, mp_binaries, mp_hiddenimports = collect_all("mediapipe")
 datas = [
     (str(project_root / "models" / "hand_landmarker.task"), "models"),
     (str(project_root / "models" / "face_landmarker.task"), "models"),
+    (str(project_root / "assets" / "supercontrol.ico"), "assets"),
+    (str(project_root / "assets" / "supercontrol.png"), "assets"),
 ] + mp_datas
 
 binaries = list(mp_binaries)
@@ -66,6 +68,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
+    icon=str(project_root / "assets" / "supercontrol.ico"),
 )
 
 coll = COLLECT(

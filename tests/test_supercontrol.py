@@ -2183,7 +2183,7 @@ def test_tooltips_and_reset_advanced_preserves_calibration(tmp_path) -> None:
     assert win.config.hand_sensitivity == pytest.approx(1.0)
     assert win.config.filter_min_cutoff == pytest.approx(1.2)
     assert win.config.dwell_click_enabled is True
-    assert win.config.dwell_click_duration == pytest.approx(3.0)
+    assert win.config.dwell_click_duration == pytest.approx(0.6)
     assert win.config.scroll_rate_sensitivity == pytest.approx(9000.0)
     assert win.config.matrix_gestures_enabled is True
     assert win.config.two_hand_gestures_enabled is True

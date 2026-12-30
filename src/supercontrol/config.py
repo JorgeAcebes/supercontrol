@@ -11,23 +11,35 @@ import sys
 from typing import Any
 
 
-def _resolve_model_path(filename: str) -> Path:
-    """Devuelve la ruta al modelo empaquetado, del proyecto o en ~/.supercontrol/models."""
+def _resolve_resource_path(folder: str, filename: str) -> Path:
+    """Devuelve la ruta a un recurso empaquetado o del proyecto."""
     if getattr(sys, "frozen", False):
         bundle_root = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
-        bundled = bundle_root / "models" / filename
+        bundled = bundle_root / folder / filename
         if bundled.exists():
             return bundled
-        exe_dir = Path(sys.executable).resolve().parent / "models" / filename
+        exe_dir = Path(sys.executable).resolve().parent / folder / filename
         if exe_dir.exists():
             return exe_dir
-        return Path.home() / ".supercontrol" / "models" / filename
-    return PROJECT_ROOT / "models" / filename
+        if folder == "models":
+            return Path.home() / ".supercontrol" / "models" / filename
+    return PROJECT_ROOT / folder / filename
+
+
+def _resolve_model_path(filename: str) -> Path:
+    """Devuelve la ruta al modelo empaquetado, del proyecto o en ~/.supercontrol/models."""
+    return _resolve_resource_path("models", filename)
+
+
+def _resolve_asset_path(filename: str) -> Path:
+    """Devuelve la ruta a un asset visual (icono, etc.) empaquetado o del proyecto."""
+    return _resolve_resource_path("assets", filename)
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SETTINGS_PATH = Path.home() / ".supercontrol" / "settings.json"
 DEFAULT_PROFILES_PATH = Path.home() / ".supercontrol" / "profiles.json"
+DEFAULT_ICON_PATH = _resolve_asset_path("supercontrol.ico")
 DEFAULT_MODEL_PATH = _resolve_model_path("hand_landmarker.task")
 DEFAULT_MODEL_URL = (
     "https://storage.googleapis.com/mediapipe-models/hand_landmarker/"
@@ -77,7 +89,7 @@ class AppConfig:
 
     # Clic por permanencia (mantener el dedo quieto en un punto)
     dwell_click_enabled: bool = True
-    dwell_click_duration: float = 3.0
+    dwell_click_duration: float = 0.6
     dwell_delay: float = 0.25
     dwell_radius: float = 0.032
     dwell_rearm_radius: float = 0.025

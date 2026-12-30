@@ -922,7 +922,7 @@ class ControlWindow(QMainWindow):
         self.config.filter_min_cutoff = 1.2
         self.config.hand_sensitivity = 1.0
         self.config.dwell_click_enabled = True
-        self.config.dwell_click_duration = 3.0
+        self.config.dwell_click_duration = 0.6
         self.config.scroll_rate_sensitivity = 9000.0
         self.config.matrix_gestures_enabled = True
         self.config.two_hand_gestures_enabled = True

@@ -16,12 +16,12 @@ Control del puntero en Windows apuntando con el **dedo** o la **mirada** mediant
 
 ## Descarga e instalación (Windows)
 
-Descarga la última versión desde **[Releases (v0.1.0)](https://github.com/JorgeAcebes/supercontrol/releases/tag/v0.1.0)**:
+Descarga la última versión desde **[Releases (v0.1.1)](https://github.com/JorgeAcebes/supercontrol/releases/tag/v0.1.1)**:
 
 | Archivo | Tamaño | Descripción |
 | --- | --- | --- |
 | **`SuperControl-Setup.exe`** *(Recomendado)* | ~149 MB | Instalador de Windows con asistente (español/inglés), accesos directos en Menú Inicio y Escritorio (opcional) y desinstalador. Se puede instalar por usuario sin permisos de administrador. |
-| **`SuperControl-0.1.0-windows-portable.zip`** | ~171 MB | Versión portable. Descomprime la carpeta y ejecuta `SuperControl.exe`. |
+| **`SuperControl-0.1.1-windows-portable.zip`** | ~171 MB | Versión portable. Descomprime la carpeta y ejecuta `SuperControl.exe`. |
 
 ### Requisitos para usuarios finales
 - Windows 10 u 11 (64 bits).
@@ -80,9 +80,9 @@ uv run pytest
 Requisitos adicionales: [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install --id JRSoftware.InnoSetup -e`). PyInstaller ya está incluido en las dependencias de desarrollo (`uv sync --dev`).
 
 ```powershell
-.\build_release.ps1 -Version 0.1.0
+.\build_release.ps1 -Version 0.1.1
 ```
 
 Los archivos generados quedan en `release/`:
-- `SuperControl-0.1.0-windows-portable.zip`
+- `SuperControl-0.1.1-windows-portable.zip`
 - `SuperControl-Setup.exe`

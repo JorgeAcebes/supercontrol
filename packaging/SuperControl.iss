@@ -1,6 +1,6 @@
 ; Inno Setup script for SuperControl
 #define MyAppName "SuperControl"
-#define MyAppVersion "0.1.0"
+#define MyAppVersion "0.1.1"
 #define MyAppPublisher "JorgeAcebes"
 #define MyAppURL "https://github.com/JorgeAcebes/supercontrol"
 #define MyAppExeName "SuperControl.exe"
@@ -25,6 +25,7 @@ PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
+SetupIconFile=..\assets\supercontrol.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 CloseApplications=yes
 
