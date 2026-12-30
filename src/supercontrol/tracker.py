@@ -11,8 +11,6 @@ import cv2
 import mediapipe as mp
 from mediapipe.tasks.python import BaseOptions
 from mediapipe.tasks.python.vision import (
-    FaceLandmarker,
-    FaceLandmarkerOptions,
     HandLandmarker,
     HandLandmarkerOptions,
     RunningMode,
@@ -22,15 +20,6 @@ from PySide6.QtCore import QThread, Signal
 from PySide6.QtGui import QImage
 
 from supercontrol.config import AppConfig
-from supercontrol.eye_gaze import (
-    LEFT_EYE_INNER,
-    LEFT_EYE_OUTER,
-    LEFT_IRIS_CENTER,
-    RIGHT_EYE_INNER,
-    RIGHT_EYE_OUTER,
-    RIGHT_IRIS_CENTER,
-    EyeGazeRecognizer,
-)
 from supercontrol.gestures import INDEX_TIP, MIDDLE_TIP, GestureRecognizer, PointerAction
 
 
@@ -57,11 +46,6 @@ def _download_model_file(model_path: Path, model_url: str) -> Path:
 def ensure_model_file(config: AppConfig) -> Path:
     """Garantiza que el modelo hand_landmarker.task exista localmente."""
     return _download_model_file(config.model_path, config.model_url)
-
-
-def ensure_face_model_file(config: AppConfig) -> Path:
-    """Garantiza que el modelo face_landmarker.task exista localmente."""
-    return _download_model_file(config.face_model_path, config.face_model_url)
 
 
 def _open_camera(config: AppConfig) -> cv2.VideoCapture:
@@ -92,19 +76,6 @@ def _create_landmarker(model_path: Path, num_hands: int = 2) -> HandLandmarker:
         min_tracking_confidence=0.6,
     )
     return HandLandmarker.create_from_options(options)
-
-
-def _create_face_landmarker(model_path: Path) -> FaceLandmarker:
-    options = FaceLandmarkerOptions(
-        base_options=BaseOptions(model_asset_path=str(model_path)),
-        running_mode=RunningMode.VIDEO,
-        num_faces=1,
-        min_face_detection_confidence=0.5,
-        min_face_presence_confidence=0.5,
-        min_tracking_confidence=0.5,
-        output_face_blendshapes=True,
-    )
-    return FaceLandmarker.create_from_options(options)
 
 
 class HandTrackerThread(QThread):
@@ -287,202 +258,6 @@ class HandTrackerThread(QThread):
                         is_shield=output.is_shield,
                         is_dial=output.is_dial,
                         is_zoom=output.is_zoom,
-                    )
-                    self.frame_signal.emit(qimg)
-        except Exception as exc:
-            self.error_signal.emit(str(exc))
-        finally:
-            self._running = False
-            if landmarker is not None:
-                try:
-                    landmarker.close()
-                except Exception:
-                    pass
-            if cap is not None:
-                try:
-                    cap.release()
-                except Exception:
-                    pass
-
-
-class EyeTrackerThread(QThread):
-    """Captura vídeo de la cámara, detecta mirada/parpadeos y emite acciones."""
-
-    gesture_signal = Signal(object)
-    frame_signal = Signal(QImage)
-    status_signal = Signal(str)
-    error_signal = Signal(str)
-
-    PREVIEW_WIDTH = 360
-    PREVIEW_HEIGHT = 270
-    PREVIEW_INTERVAL_S = 0.05  # ~20 FPS para la vista previa
-
-    def __init__(self, config: AppConfig) -> None:
-        super().__init__()
-        self.config = config
-        self.recognizer = EyeGazeRecognizer(config)
-        self._running = False
-        self._preview_enabled = True
-        self._recalibrate_requested = False
-
-    def set_preview_enabled(self, enabled: bool) -> None:
-        """Activa o desactiva el envío de fotogramas de vista previa a la UI."""
-        self._preview_enabled = enabled
-
-    def sync_config(self) -> None:
-        """Aplica cambios de configuración de suavizado en caliente."""
-        self.recognizer.sync_smoothing_params()
-
-    def recalibrate(self) -> None:
-        """Solicita recalibrar el centro de mirada en el siguiente fotograma."""
-        self._recalibrate_requested = True
-
-    def stop(self) -> None:
-        """Solicita la detención ordenada del hilo de captura."""
-        self._running = False
-
-    def _build_preview_image(
-        self,
-        bgr_frame: np.ndarray,
-        landmarks: list | None,
-        blink_score: float,
-        is_clicking: bool,
-    ) -> QImage:
-        preview = cv2.resize(
-            bgr_frame,
-            (self.PREVIEW_WIDTH, self.PREVIEW_HEIGHT),
-            interpolation=cv2.INTER_AREA,
-        )
-        h, w = preview.shape[:2]
-
-        if landmarks and len(landmarks) > LEFT_IRIS_CENTER:
-            if is_clicking:
-                iris_color = (90, 255, 140)
-            elif blink_score >= self.config.eye_pre_blink_threshold:
-                iris_color = (0, 191, 255)
-            else:
-                iris_color = (255, 255, 255)
-
-            for corner_idx in (
-                RIGHT_EYE_OUTER,
-                RIGHT_EYE_INNER,
-                LEFT_EYE_INNER,
-                LEFT_EYE_OUTER,
-            ):
-                cx = int(round(landmarks[corner_idx].x * w))
-                cy = int(round(landmarks[corner_idx].y * h))
-                cv2.circle(preview, (cx, cy), 2, (180, 200, 220), -1, cv2.LINE_AA)
-
-            for iris_idx in (RIGHT_IRIS_CENTER, LEFT_IRIS_CENTER):
-                ix = int(round(landmarks[iris_idx].x * w))
-                iy = int(round(landmarks[iris_idx].y * h))
-                cv2.circle(preview, (ix, iy), 4, iris_color, -1, cv2.LINE_AA)
-
-        # Barra compacta de intensidad de parpadeo en la parte inferior
-        bar_margin = 16
-        bar_h = 8
-        bar_y1 = h - 18
-        bar_y2 = bar_y1 + bar_h
-        bar_w = w - 2 * bar_margin
-        cv2.rectangle(
-            preview,
-            (bar_margin, bar_y1),
-            (bar_margin + bar_w, bar_y2),
-            (45, 52, 68),
-            -1,
-        )
-        fill_w = int(round(max(0.0, min(1.0, blink_score)) * bar_w))
-        if is_clicking:
-            bar_color = (90, 255, 140)
-        elif blink_score >= self.config.eye_pre_blink_threshold:
-            bar_color = (0, 191, 255)
-        else:
-            bar_color = (240, 240, 240)
-        if fill_w > 0:
-            cv2.rectangle(
-                preview,
-                (bar_margin, bar_y1),
-                (bar_margin + fill_w, bar_y2),
-                bar_color,
-                -1,
-            )
-
-        # Marca vertical del umbral de parpadeo fuerte
-        thresh_x = bar_margin + int(round(self.config.eye_blink_down_threshold * bar_w))
-        cv2.line(preview, (thresh_x, bar_y1 - 2), (thresh_x, bar_y2 + 2), (255, 120, 120), 1)
-
-        rgb = cv2.cvtColor(preview, cv2.COLOR_BGR2RGB)
-        rgb = np.ascontiguousarray(rgb)
-        bytes_per_line = rgb.strides[0]
-        return QImage(
-            rgb.data,
-            rgb.shape[1],
-            rgb.shape[0],
-            bytes_per_line,
-            QImage.Format.Format_RGB888,
-        ).copy()
-
-    def run(self) -> None:
-        self._running = True
-        self.recognizer.reset()
-        cap: cv2.VideoCapture | None = None
-        landmarker: FaceLandmarker | None = None
-        last_timestamp_ms = -1
-        last_preview_time = 0.0
-
-        try:
-            self.status_signal.emit("Cargando modelo de seguimiento ocular...")
-            model_path = ensure_face_model_file(self.config)
-
-            self.status_signal.emit("Iniciando cámara...")
-            cap = _open_camera(self.config)
-            landmarker = _create_face_landmarker(model_path)
-
-            self.status_signal.emit("Cámara activa, mira al centro para calibrar")
-            t0 = time.monotonic()
-
-            while self._running:
-                ok, frame = cap.read()
-                if not ok or frame is None:
-                    self.msleep(10)
-                    continue
-
-                if self._recalibrate_requested:
-                    self._recalibrate_requested = False
-                    self.recognizer.recalibrate()
-
-                mirrored = cv2.flip(frame, 1)
-                rgb_frame = np.ascontiguousarray(cv2.cvtColor(mirrored, cv2.COLOR_BGR2RGB))
-
-                now = time.monotonic()
-                timestamp_ms = int((now - t0) * 1000.0)
-                if timestamp_ms <= last_timestamp_ms:
-                    timestamp_ms = last_timestamp_ms + 1
-                last_timestamp_ms = timestamp_ms
-
-                mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb_frame)
-                result = landmarker.detect_for_video(mp_image, timestamp_ms)
-
-                landmarks = (
-                    result.face_landmarks[0]
-                    if result.face_landmarks and len(result.face_landmarks) > 0
-                    else None
-                )
-                blendshapes = (
-                    result.face_blendshapes[0]
-                    if result.face_blendshapes and len(result.face_blendshapes) > 0
-                    else None
-                )
-                output = self.recognizer.process(landmarks, blendshapes, timestamp=now)
-                self.gesture_signal.emit(output)
-
-                if self._preview_enabled and (now - last_preview_time) >= self.PREVIEW_INTERVAL_S:
-                    last_preview_time = now
-                    qimg = self._build_preview_image(
-                        mirrored,
-                        landmarks,
-                        output.pinch_ratio,
-                        output.is_pinching,
                     )
                     self.frame_signal.emit(qimg)
         except Exception as exc:

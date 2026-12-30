@@ -1,12 +1,10 @@
 # SuperControl
 
-Control del puntero en Windows apuntando con el **dedo** o la **mirada** mediante webcam, usando [MediaPipe Tasks](https://ai.google.dev/edge/mediapipe/solutions/guide) y entrada nativa de Windows (`SendInput`).
+Control del puntero en Windows apuntando con el **dedo** mediante webcam, usando [MediaPipe Tasks](https://ai.google.dev/edge/mediapipe/solutions/guide) y entrada nativa de Windows (`SendInput`).
 
 ## Características
 
-- **Dos modos de control:**
-  - **Mano:** seguimiento de la mano en tiempo real con `hand_landmarker.task` (apuntado, clic, scroll y gestos avanzados).
-  - **Mirada (ojos):** seguimiento ocular y clic por parpadeo fuerte con `face_landmarker.task`.
+- **Control por mano:** seguimiento de la mano en tiempo real con `hand_landmarker.task` (apuntado, clic, scroll y gestos avanzados).
 - **Suavizado de baja latencia:** filtro **One-Euro** configurable y diálogo interactivo para calibrar la suavidad siguiendo una línea.
 - **Calibración de 4 esquinas:** adapta el rango de movimiento a tu cámara y postura.
 - **Overlay flotante transparente:** indicador visual semitransparente que sigue el puntero sin robar el foco.
@@ -20,8 +18,8 @@ Descarga la última versión desde **[Releases (v0.1.1)](https://github.com/Jorg
 
 | Archivo | Tamaño | Descripción |
 | --- | --- | --- |
-| **`SuperControl-Setup.exe`** *(Recomendado)* | ~149 MB | Instalador de Windows con asistente (español/inglés), accesos directos en Menú Inicio y Escritorio (opcional) y desinstalador. Se puede instalar por usuario sin permisos de administrador. |
-| **`SuperControl-0.1.1-windows-portable.zip`** | ~171 MB | Versión portable. Descomprime la carpeta y ejecuta `SuperControl.exe`. |
+| **`SuperControl-Setup.exe`** *(Recomendado)* | ~150 MB | Instalador de Windows con asistente (español/inglés), accesos directos en Menú Inicio y Escritorio (opcional) y desinstalador. Se puede instalar por usuario sin permisos de administrador. |
+| **`SuperControl-0.1.1-windows-portable.zip`** | ~172 MB | Versión portable. Descomprime la carpeta y ejecuta `SuperControl.exe`. |
 
 ### Requisitos para usuarios finales
 - Windows 10 u 11 (64 bits).
@@ -34,7 +32,8 @@ Descarga la última versión desde **[Releases (v0.1.1)](https://github.com/Jorg
 
 ```text
 supercontrol/
-├── models/                  # Modelos MediaPipe Tasks (hand y face landmarker)
+├── assets/                  # Iconos y fuentes empaquetadas (Google Sans)
+├── models/                  # Modelo MediaPipe Tasks (hand_landmarker.task)
 ├── packaging/
 │   └── SuperControl.iss     # Script de Inno Setup 6 para SuperControl-Setup.exe
 ├── src/supercontrol/
@@ -42,7 +41,6 @@ supercontrol/
 │   ├── app_switcher.py      # Panel lateral para cambiar entre apps abiertas
 │   ├── calibration.py       # Calibración de 4 esquinas
 │   ├── config.py            # Configuración, perfiles y resolución de modelos
-│   ├── eye_gaze.py          # Control por mirada y parpadeo
 │   ├── gestures.py          # Reconocimiento de gestos de mano
 │   ├── input_controller.py  # Control nativo de ratón (Win32 SendInput)
 │   ├── main.py              # Punto de entrada

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from enum import Enum
 import json
 from pathlib import Path
 import sys
@@ -40,31 +39,20 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SETTINGS_PATH = Path.home() / ".supercontrol" / "settings.json"
 DEFAULT_PROFILES_PATH = Path.home() / ".supercontrol" / "profiles.json"
 DEFAULT_ICON_PATH = _resolve_asset_path("supercontrol.ico")
+DEFAULT_FONT_PATHS = (
+    _resolve_resource_path("assets/fonts", "GoogleSans-VariableFont_GRAD,opsz,wght.ttf"),
+    _resolve_resource_path("assets/fonts", "GoogleSans-Italic-VariableFont_GRAD,opsz,wght.ttf"),
+)
 DEFAULT_MODEL_PATH = _resolve_model_path("hand_landmarker.task")
 DEFAULT_MODEL_URL = (
     "https://storage.googleapis.com/mediapipe-models/hand_landmarker/"
     "hand_landmarker/float16/1/hand_landmarker.task"
 )
-DEFAULT_FACE_MODEL_PATH = _resolve_model_path("face_landmarker.task")
-DEFAULT_FACE_MODEL_URL = (
-    "https://storage.googleapis.com/mediapipe-models/face_landmarker/"
-    "face_landmarker/float16/1/face_landmarker.task"
-)
-
-
-class ControlMode(Enum):
-    """Modo de control del puntero."""
-
-    HAND = "hand"
-    EYE = "eye"
 
 
 @dataclass
 class AppConfig:
     """Parámetros configurables para cámara, seguimiento, gestos y overlay."""
-
-    # Modo de control activo
-    control_mode: ControlMode = ControlMode.HAND
 
     # Cámara
     camera_index: int = 0
@@ -136,18 +124,6 @@ class AppConfig:
     matrix_shield_window_s: float = 0.35
     matrix_shield_cooldown_s: float = 0.55
 
-    # Seguimiento ocular y clic por parpadeo fuerte
-    eye_gain_x: float = 2.4
-    eye_gain_y: float = 3.2
-    eye_head_weight_x: float = 0.55
-    eye_head_weight_y: float = 0.75
-    eye_calibration_frames: int = 12
-    eye_pre_blink_threshold: float = 0.35
-    eye_blink_down_threshold: float = 0.62
-    eye_blink_up_threshold: float = 0.38
-    eye_hard_blink_duration: float = 0.22
-    eye_blink_cooldown: float = 0.35
-
     # Comportamiento del ratón del sistema
     move_os_cursor_on_hover: bool = True
     always_on_top: bool = True
@@ -159,11 +135,9 @@ class AppConfig:
     dot_opacity: float = 0.72
     dot_pressed_opacity: float = 0.92
 
-    # Modelos MediaPipe Tasks
+    # Modelo MediaPipe Tasks
     model_path: Path = field(default_factory=lambda: DEFAULT_MODEL_PATH)
     model_url: str = DEFAULT_MODEL_URL
-    face_model_path: Path = field(default_factory=lambda: DEFAULT_FACE_MODEL_PATH)
-    face_model_url: str = DEFAULT_FACE_MODEL_URL
 
     def effective_active_rect(self) -> tuple[float, float, float, float]:
         """Devuelve (left, top, right, bottom) escalado por hand_sensitivity."""

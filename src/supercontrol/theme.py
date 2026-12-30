@@ -6,8 +6,10 @@ from dataclasses import dataclass
 import sys
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QGuiApplication, QWheelEvent
+from PySide6.QtGui import QFontDatabase, QGuiApplication, QWheelEvent
 from PySide6.QtWidgets import QSlider
+
+from supercontrol.config import DEFAULT_FONT_PATHS
 
 
 class NoWheelSlider(QSlider):
@@ -89,6 +91,20 @@ DARK_PALETTE = ThemePalette(
     toggle_idle_bg="#f2f2f2",
     toggle_idle_fg="#090909",
 )
+
+
+def load_bundled_fonts() -> list[str]:
+    """Registra las fuentes Google Sans empaquetadas en Qt y devuelve sus familias."""
+    families: list[str] = []
+    for font_path in DEFAULT_FONT_PATHS:
+        if not font_path.exists():
+            continue
+        font_id = QFontDatabase.addApplicationFont(str(font_path))
+        if font_id >= 0:
+            for family in QFontDatabase.applicationFontFamilies(font_id):
+                if family not in families:
+                    families.append(family)
+    return families
 
 
 def get_palette(dark: bool) -> ThemePalette:

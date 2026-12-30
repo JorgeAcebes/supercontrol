@@ -8,9 +8,10 @@ mp_datas, mp_binaries, mp_hiddenimports = collect_all("mediapipe")
 
 datas = [
     (str(project_root / "models" / "hand_landmarker.task"), "models"),
-    (str(project_root / "models" / "face_landmarker.task"), "models"),
     (str(project_root / "assets" / "supercontrol.ico"), "assets"),
     (str(project_root / "assets" / "supercontrol.png"), "assets"),
+    (str(project_root / "assets" / "fonts" / "GoogleSans-VariableFont_GRAD,opsz,wght.ttf"), "assets/fonts"),
+    (str(project_root / "assets" / "fonts" / "GoogleSans-Italic-VariableFont_GRAD,opsz,wght.ttf"), "assets/fonts"),
 ] + mp_datas
 
 binaries = list(mp_binaries)
@@ -22,7 +23,6 @@ hiddenimports = [
     "supercontrol.app_switcher",
     "supercontrol.calibration",
     "supercontrol.config",
-    "supercontrol.eye_gaze",
     "supercontrol.gestures",
     "supercontrol.input_controller",
     "supercontrol.overlay",

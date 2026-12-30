@@ -16,12 +16,14 @@ from supercontrol.config import (
     load_user_settings,
 )
 from supercontrol.input_controller import MouseController
+from supercontrol.theme import load_bundled_fonts
 
 
 def main() -> int:
     atexit.register(MouseController().force_release_left)
     app = QApplication(sys.argv)
     app.setApplicationName("SuperControl")
+    load_bundled_fonts()
     if DEFAULT_ICON_PATH.exists():
         app.setWindowIcon(QIcon(str(DEFAULT_ICON_PATH)))
     config = AppConfig()
