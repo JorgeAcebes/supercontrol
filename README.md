@@ -77,7 +77,7 @@ uv run pytest
 
 ### Generar ejecutables y release
 
-Requisitos adicionales: [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install --id JRSoftware.InnoSetup -e`) y `pyinstaller` instalado en `.venv`.
+Requisitos adicionales: [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install --id JRSoftware.InnoSetup -e`). PyInstaller ya está incluido en las dependencias de desarrollo (`uv sync --dev`).
 
 ```powershell
 .\build_release.ps1 -Version 0.1.0

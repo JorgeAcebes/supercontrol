@@ -10,8 +10,12 @@ if (Test-Path "dist\SuperControl") { Remove-Item "dist\SuperControl" -Recurse -F
 if (Test-Path "build") { Remove-Item "build" -Recurse -Force }
 if (-not (Test-Path "release")) { New-Item -ItemType Directory -Path "release" | Out-Null }
 
-# Use venv python directly if pyinstaller is installed there, else uv run --with pyinstaller
-& ".\.venv\Scripts\python.exe" -m PyInstaller --noconfirm --clean "SuperControl.spec"
+& ".\.venv\Scripts\python.exe" -c "import PyInstaller" 2>$null
+if ($LASTEXITCODE -eq 0) {
+    & ".\.venv\Scripts\python.exe" -m PyInstaller --noconfirm --clean "SuperControl.spec"
+} else {
+    & uv run --no-sync --with pyinstaller python -m PyInstaller --noconfirm --clean "SuperControl.spec"
+}
 if ($LASTEXITCODE -ne 0) {
     throw "PyInstaller failed with exit code $LASTEXITCODE"
 }
